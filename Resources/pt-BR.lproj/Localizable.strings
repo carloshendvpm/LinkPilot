@@ -1,0 +1,132 @@
+/* Brazilian Portuguese. English is the development language; keys are the English text. */
+
+/* Dashboard */
+"On your Mac. No account, server, or link history." = "No seu Mac. Sem conta, servidor ou histórico de links.";
+"We need your attention" = "Precisamos da sua atenção";
+"Got It" = "Entendi";
+"ONE LINK. ONE DESTINATION." = "UM LINK. UM DESTINO.";
+"Work and personal life,\neach in its own profile." = "Trabalho e vida pessoal,\ncada um no seu perfil.";
+"Routes" = "Rotas";
+"Profiles" = "Perfis";
+"How to Use" = "Como usar";
+"Every link, in the right place." = "Cada link, no lugar certo.";
+"Your profiles. Your choices." = "Seus perfis. Suas escolhas.";
+"A simpler routine." = "Uma rotina mais simples.";
+"Choose once. Let the rules handle the rest." = "Escolha uma vez. Deixe as regras cuidarem do resto.";
+"Profiles found in the main Google Chrome installation." = "Perfis encontrados na instalação principal do Google Chrome.";
+"LinkPilot receives the address and opens the profile you choose." = "O LinkPilot recebe o endereço e abre o perfil que você escolher.";
+"Waiting for macOS…" = "Aguardando macOS…";
+"Set as Default" = "Definir como padrão";
+"Asks macOS to route HTTP and HTTPS links to LinkPilot." = "Solicita ao macOS que encaminhe links HTTP e HTTPS para o LinkPilot.";
+
+/* Routes */
+"WHEN NO RULE MATCHES" = "QUANDO NENHUMA REGRA COMBINAR";
+"Open with" = "Abrir com";
+"Ask which profile to use" = "Perguntar qual perfil usar";
+"Unavailable profile · ask" = "Perfil indisponível · perguntar";
+"When in doubt, asking is the default. A removed profile also opens the picker." = "Na dúvida, perguntar é o padrão. Um perfil removido também abre o seletor.";
+"Opening Rules" = "Regras de abertura";
+"New Rule" = "Nova regra";
+"One address, one profile." = "Um endereço, um perfil.";
+"For example: github.com → your work profile.\nFor several accounts on the same site, use “Ask when opening”." = "Por exemplo: github.com → seu perfil de trabalho.\nPara contas no mesmo site, use “Perguntar ao abrir”.";
+"Create First Rule" = "Criar primeira regra";
+"The first matching rule wins. Use the arrows to adjust priority." = "A primeira regra que combinar vence. Use as setas para ajustar a prioridade.";
+"SIMULATE AN ADDRESS" = "SIMULE UM ENDEREÇO";
+"Open Link" = "Abrir link";
+"The simulation uses the current rules. Click “Open Link” to open the address in Chrome." = "A simulação usa as regras atuais. Clique em “Abrir link” para abrir o endereço no Chrome.";
+"Enable %@" = "Ativar %@";
+"Raise priority" = "Aumentar prioridade";
+"Lower priority" = "Diminuir prioridade";
+"Edit Rule" = "Editar regra";
+"Delete Rule" = "Excluir regra";
+
+/* Profiles */
+"Profiles available: %lld" = "Perfis disponíveis: %lld";
+"Refresh" = "Atualizar";
+"Select Chrome Folder…" = "Selecionar pasta do Chrome…";
+"Copy Identifier" = "Copiar identificador";
+"Identifiers are used to open links from the terminal. LinkPilot reads only profile names and identifiers; it never reads passwords, cookies, or history." = "Os identificadores servem para abertura pelo terminal. O LinkPilot lê somente os nomes e identificadores; não lê senhas, cookies ou histórico.";
+
+/* Guide */
+"Simulate before opening" = "Simule antes de abrir";
+"Create a rule in the Routes tab and type an address in the simulator to check the destination and the matching rule. Click “Open Link” to open it for real. When the picker appears, keys 1 to 9 select the profiles." = "Crie uma regra na aba Rotas e digite um endereço no simulador para conferir o destino e a regra aplicada. Clique em “Abrir link” para abrir de verdade. Quando o seletor aparecer, atalhos de 1 a 9 selecionam os perfis.";
+"Route external links" = "Encaminhe os links externos";
+"Click “Set as Default” and confirm in macOS. Links from apps and commands that use the default browser will go through LinkPilot." = "Clique em “Definir como padrão” e confirme no macOS. Links de aplicativos e comandos que usam o navegador padrão passarão pelo LinkPilot.";
+"Pick a profile from the terminal" = "Escolha um perfil pelo terminal";
+"Use the project’s scripts/linkpilot script. Example:\nlinkpilot --profile 'Profile 1' 'https://github.com'\nThe right identifier is in the Profiles tab." = "Use o script scripts/linkpilot do projeto. Exemplo:\nlinkpilot --profile 'Profile 1' 'https://github.com'\nO identificador correto está na aba Perfis.";
+"Know where separation ends" = "Saiba onde a separação termina";
+"Links clicked inside Chrome stay there; this version does not intercept in-page clicks. Profiles separate sessions, but they do not isolate malware installed on the computer." = "Links clicados dentro do Chrome continuam nele; esta versão não intercepta cliques internos. Perfis separam sessões, mas não isolam um malware instalado no computador.";
+"To turn it off" = "Se quiser desativar";
+"Choose Chrome or Safari as the default browser in System Settings → Desktop & Dock. The app does not change your profiles or start at login." = "Escolha Chrome ou Safari como navegador padrão nos Ajustes do Sistema → Mesa e Dock. O app não altera seus perfis nem inicia com o sistema.";
+"Show Configuration Folder" = "Mostrar pasta de configuração";
+
+/* Rule editor */
+"New Route" = "Nova rota";
+"Configure Route" = "Configurar rota";
+"Set the address and the profile that will receive it." = "Defina o endereço e o perfil que vai recebê-lo.";
+"Name" = "Nome";
+"Work GitHub" = "GitHub de trabalho";
+"Domain" = "Domínio";
+"Include subdomains" = "Incluir subdomínios";
+"Optional path" = "Caminho opcional";
+"/my-organization" = "/minha-organizacao";
+"Ask when opening" = "Perguntar ao abrir";
+"Unavailable: %@" = "Indisponível: %@";
+"Rule enabled" = "Regra ativada";
+"The domain is compared as a whole. github.com does not match github.com.other-site.com. Paths respect segments: /work does not match /work-extra." = "O domínio é comparado por inteiro. github.com não combina com github.com.outro-site.com. Caminhos respeitam os segmentos: /work não combina com /work-extra.";
+"Cancel" = "Cancelar";
+"Save Rule" = "Salvar regra";
+
+/* Profile picker */
+"Which profile should open this?" = "Abrir com qual perfil?";
+"Links in queue: %lld" = "Links na fila: %lld";
+"Where should this open?" = "Onde vamos abrir?";
+"Unencrypted HTTP connection" = "Conexão HTTP sem criptografia";
+"No profiles available." = "Nenhum perfil disponível.";
+"Always use this profile for this domain" = "Sempre usar este perfil para este domínio";
+"Opening…" = "Abrindo…";
+"Link queries and codes are never shown or saved." = "Consultas e códigos do link não são exibidos nem salvos.";
+"No links waiting." = "Nenhum link aguardando.";
+
+/* Menu bar */
+"Open LinkPilot" = "Abrir LinkPilot";
+"Open Copied Link…" = "Abrir link copiado…";
+"Refresh Profiles" = "Atualizar perfis";
+"Quit LinkPilot" = "Encerrar LinkPilot";
+
+/* Status and messages */
+"Active as default browser" = "Ativo como navegador padrão";
+"Ready to test · not the default yet" = "Pronto para testar · ainda não é o padrão";
+"Requesting the change from macOS…" = "Solicitando alteração ao macOS…";
+"The change was not completed: %@" = "A alteração não foi concluída: %@";
+"Could not read the configuration. The file was preserved. Fix it and reopen the app. %@" = "Não foi possível ler a configuração. O arquivo foi preservado. Corrija-o e reabra o app. %@";
+"No profiles found. Open Chrome, create a profile, and refresh the list." = "Nenhum perfil encontrado. Abra o Chrome, crie um perfil e atualize a lista.";
+"No profiles found. Open Chrome and refresh the list." = "Nenhum perfil encontrado. Abra o Chrome e atualize a lista.";
+"Authorize the profiles folder with the button below. LinkPilot uses only profile names and identifiers; it does not need Full Disk Access." = "Autorize a pasta de perfis pelo botão abaixo. O LinkPilot usa apenas os nomes e identificadores dos perfis; não precisa de acesso total ao disco.";
+"Authorize Chrome Profiles" = "Autorizar perfis do Chrome";
+"Select the Chrome folder in Library → Application Support → Google. LinkPilot will read only profile names and check which folders exist." = "Selecione a pasta Chrome em Biblioteca → Application Support → Google. O LinkPilot lerá apenas os nomes dos perfis e verificará as pastas existentes.";
+"Use Chrome Folder" = "Usar pasta Chrome";
+"Select the Chrome folder of the main installation: %@" = "Selecione a pasta Chrome da instalação principal: %@";
+"Could not read the profiles: %@" = "Não foi possível ler os perfis: %@";
+"The existing configuration is invalid. The file was preserved; fix it before saving." = "A configuração existente está inválida. O arquivo foi preservado; corrija-o antes de salvar.";
+"Could not save: %@" = "Não foi possível salvar: %@";
+"Rule: %@. The first enabled matching rule wins." = "Regra: %@. A primeira regra habilitada que combinar vence.";
+"No rule matched. Using the default destination." = "Nenhuma regra combinou. Usando o destino padrão.";
+"Open with %@" = "Abrir com %@";
+"%@ Profile %@ is unavailable." = "%1$@ O perfil %2$@ está indisponível.";
+"Check the address" = "Confira o endereço";
+"The clipboard does not contain an address." = "A área de transferência não contém um endereço.";
+"20 links are waiting. Open or cancel them before receiving more." = "Há 20 links aguardando. Abra ou cancele os links antes de receber mais.";
+"Google Chrome was not found in Applications." = "Google Chrome não foi encontrado em Aplicativos.";
+"Could not open Chrome: %@" = "Não foi possível abrir o Chrome: %@";
+"Only local HTML documents can be forwarded to Chrome." = "Somente documentos HTML locais podem ser encaminhados ao Chrome.";
+"Could not open the document: %@" = "Não foi possível abrir o documento: %@";
+"Unavailable profile (%@)" = "Perfil indisponível (%@)";
+
+/* Link errors */
+"Use a full address starting with http:// or https://." = "Use um endereço completo começando com http:// ou https://.";
+"Links with a username or password in the address are not accepted." = "Links com usuário ou senha no endereço não são aceitos.";
+"Enter only the domain, such as github.com or localhost, without protocol, port, or path." = "Informe somente o domínio, como github.com ou localhost, sem protocolo, porta ou caminho.";
+"The path must start with / and cannot contain ? or #." = "O caminho precisa começar com / e não pode conter ? ou #.";
+"The profile is not available. Refresh the Chrome profile list." = "O perfil não está disponível. Atualize a lista de perfis do Chrome.";
+"Invalid request. Use linkpilot://open?url=ADDRESS&profile=IDENTIFIER." = "Solicitação inválida. Use linkpilot://open?url=ENDERECO&profile=IDENTIFICADOR.";

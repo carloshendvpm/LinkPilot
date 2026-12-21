@@ -8,9 +8,45 @@ typealias ViewState<Value> = SwiftUI.State<Value>
 
 private let pilotBlue = Color(red: 0.23, green: 0.35, blue: 0.85)
 
+enum DashboardSection: CaseIterable {
+    case routes, profiles, guide
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .routes: return "Routes"
+        case .profiles: return "Profiles"
+        case .guide: return "How to Use"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .routes: return "point.topleft.down.to.point.bottomright.curvepath"
+        case .profiles: return "person.crop.rectangle.stack"
+        case .guide: return "sparkle.magnifyingglass"
+        }
+    }
+
+    var headline: LocalizedStringKey {
+        switch self {
+        case .routes: return "Every link, in the right place."
+        case .profiles: return "Your profiles. Your choices."
+        case .guide: return "A simpler routine."
+        }
+    }
+
+    var subtitle: LocalizedStringKey {
+        switch self {
+        case .routes: return "Choose once. Let the rules handle the rest."
+        case .profiles: return "Profiles found in the main Google Chrome installation."
+        case .guide: return "LinkPilot receives the address and opens the profile you choose."
+        }
+    }
+}
+
 struct DashboardView: View {
     @ObservedObject var model: AppModel
-    @ViewState private var section = "Rotas"
+    @ViewState private var section = DashboardSection.routes
     @ViewState private var editingRule: RoutingRule?
 
     var body: some View {
@@ -24,9 +60,11 @@ struct DashboardView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 22) {
                             Color.clear.frame(height: 0).id("top")
-                            if section == "Rotas" { routes }
-                            else if section == "Perfis" { profiles }
-                            else { guide }
+                            switch section {
+                            case .routes: routes
+                            case .profiles: profiles
+                            case .guide: guide
+                            }
                         }.padding(28)
                     }.onAppear { DispatchQueue.main.async { scroll.scrollTo("top", anchor: .top) } }
                         .onChange(of: section) { _, _ in scroll.scrollTo("top", anchor: .top) }
@@ -34,9 +72,9 @@ struct DashboardView: View {
                 Divider()
                 HStack(spacing: 7) {
                     Image(systemName: "lock.shield").foregroundStyle(pilotBlue)
-                    Text("No seu Mac. Sem conta, servidor ou histórico de links.")
+                    Text("On your Mac. No account, server, or link history.")
                     Spacer()
-                    Text("v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev")).monospacedDigit()
+                    Text(verbatim: "v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev")).monospacedDigit()
                 }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 28).padding(.vertical, 13)
             }
         }
@@ -45,8 +83,8 @@ struct DashboardView: View {
         .sheet(item: $editingRule) { rule in
             RuleEditor(rule: rule, profiles: model.profiles) { model.saveRule($0) }
         }
-        .alert("Precisamos da sua atenção", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
-            Button("Entendi") { model.errorMessage = nil }
+        .alert("We need your attention", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
+            Button("Got It") { model.errorMessage = nil }
         } message: { Text(model.errorMessage ?? "") }
     }
 
@@ -54,28 +92,26 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: 28) {
             HStack(spacing: 10) {
                 Image(systemName: "arrow.triangle.branch").font(.system(size: 22, weight: .semibold)).foregroundStyle(pilotBlue)
-                Text("LinkPilot").font(.system(size: 21, weight: .bold, design: .rounded))
+                Text(verbatim: "LinkPilot").font(.system(size: 21, weight: .bold, design: .rounded))
             }.padding(.top, 12)
             VStack(spacing: 6) {
-                navigation("Rotas", symbol: "point.topleft.down.to.point.bottomright.curvepath")
-                navigation("Perfis", symbol: "person.crop.rectangle.stack")
-                navigation("Como usar", symbol: "sparkle.magnifyingglass")
+                ForEach(DashboardSection.allCases, id: \.self) { navigation($0) }
             }
             Spacer()
             VStack(alignment: .leading, spacing: 9) {
-                Text("UM LINK. UM DESTINO.").font(.system(size: 9, weight: .bold)).tracking(1.2).foregroundStyle(pilotBlue)
-                Text("Trabalho e vida pessoal,\ncada um no seu perfil.").font(.caption).foregroundStyle(.secondary).lineSpacing(4)
+                Text("ONE LINK. ONE DESTINATION.").font(.system(size: 9, weight: .bold)).tracking(1.2).foregroundStyle(pilotBlue)
+                Text("Work and personal life,\neach in its own profile.").font(.caption).foregroundStyle(.secondary).lineSpacing(4)
             }
         }.padding(20).frame(width: 185).background(Color(nsColor: .controlBackgroundColor))
     }
 
-    private func navigation(_ title: String, symbol: String) -> some View {
-        Button { section = title } label: {
-            Label(title, systemImage: symbol)
-                .font(.system(size: 13, weight: section == title ? .semibold : .regular))
+    private func navigation(_ item: DashboardSection) -> some View {
+        Button { section = item } label: {
+            Label(item.title, systemImage: item.symbol)
+                .font(.system(size: 13, weight: section == item ? .semibold : .regular))
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 11)
-                .foregroundStyle(section == title ? pilotBlue : Color.primary)
-                .background(section == title ? pilotBlue.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 9))
+                .foregroundStyle(section == item ? pilotBlue : Color.primary)
+                .background(section == item ? pilotBlue.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 9))
         }.buttonStyle(.plain)
     }
 
@@ -85,13 +121,13 @@ struct DashboardView: View {
                 Label(model.defaultStatus, systemImage: "circle.fill")
                     .font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary)
                 Spacer()
-                Button(model.isSettingDefault ? "Aguardando macOS…" : "Definir como padrão", action: model.makeDefault).controlSize(.small)
+                Button(model.isSettingDefault ? "Waiting for macOS…" : "Set as Default", action: model.makeDefault).controlSize(.small)
                     .disabled(model.isSettingDefault)
-                    .help("Solicita ao macOS que encaminhe links HTTP e HTTPS para o LinkPilot.")
+                    .help("Asks macOS to route HTTP and HTTPS links to LinkPilot.")
             }
-            Text(section == "Rotas" ? "Cada link, no lugar certo." : section == "Perfis" ? "Seus perfis. Suas escolhas." : "Uma rotina mais simples.")
+            Text(section.headline)
                 .font(.system(size: 28, weight: .bold, design: .rounded)).tracking(-0.7)
-            Text(section == "Rotas" ? "Escolha uma vez. Deixe as regras cuidarem do resto." : section == "Perfis" ? "Perfis encontrados na instalação principal do Google Chrome." : "O LinkPilot recebe o endereço e abre o perfil que você escolher.")
+            Text(section.subtitle)
                 .font(.system(size: 12)).foregroundStyle(.secondary)
         }.padding(28)
     }
@@ -99,35 +135,35 @@ struct DashboardView: View {
     private var routes: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 12) {
-                Label("QUANDO NENHUMA REGRA COMBINAR", systemImage: "arrow.turn.down.right")
+                Label("WHEN NO RULE MATCHES", systemImage: "arrow.turn.down.right")
                     .font(.system(size: 10, weight: .semibold)).tracking(0.8).foregroundStyle(.secondary)
-                Picker("Abrir com", selection: Binding(get: { model.configuration.fallbackProfileID ?? "" }, set: model.setFallback)) {
-                    Text("Perguntar qual perfil usar").tag("")
+                Picker("Open with", selection: Binding(get: { model.configuration.fallbackProfileID ?? "" }, set: model.setFallback)) {
+                    Text("Ask which profile to use").tag("")
                     ForEach(model.profiles) { Text($0.name).tag($0.id) }
                     if let id = model.configuration.fallbackProfileID, !model.profiles.contains(where: { $0.id == id }) {
-                        Text("Perfil indisponível · perguntar").tag(id)
+                        Text("Unavailable profile · ask").tag(id)
                     }
                 }.disabled(model.saveBlocked).labelsHidden().frame(maxWidth: 310)
-                Text("Na dúvida, perguntar é o padrão. Um perfil removido também abre o seletor.")
+                Text("When in doubt, asking is the default. A removed profile also opens the picker.")
                     .font(.caption).foregroundStyle(.secondary)
             }.card()
 
             HStack {
-                Text("Regras de abertura").font(.system(size: 16, weight: .semibold))
-                Text("\(model.configuration.rules.count)").font(.caption).foregroundStyle(.secondary)
+                Text("Opening Rules").font(.system(size: 16, weight: .semibold))
+                Text(verbatim: "\(model.configuration.rules.count)").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button {
                     editingRule = RoutingRule(name: "", host: "")
-                } label: { Label("Nova regra", systemImage: "plus") }
+                } label: { Label("New Rule", systemImage: "plus") }
                     .buttonStyle(.borderedProminent).disabled(model.saveBlocked)
             }
             if model.configuration.rules.isEmpty {
                 VStack(spacing: 12) {
                     Image(systemName: "arrow.triangle.branch").font(.system(size: 32, weight: .light)).foregroundStyle(pilotBlue)
-                    Text("Um endereço, um perfil.").font(.system(size: 16, weight: .semibold))
-                    Text("Por exemplo: github.com → seu perfil de trabalho.\nPara contas no mesmo site, use “Perguntar ao abrir”.")
+                    Text("One address, one profile.").font(.system(size: 16, weight: .semibold))
+                    Text("For example: github.com → your work profile.\nFor several accounts on the same site, use “Ask when opening”.")
                         .font(.system(size: 12)).foregroundStyle(.secondary).multilineTextAlignment(.center).lineSpacing(4)
-                    Button("Criar primeira regra") { editingRule = RoutingRule(name: "GitHub", host: "github.com") }
+                    Button("Create First Rule") { editingRule = RoutingRule(name: "GitHub", host: "github.com") }
                         .disabled(model.saveBlocked)
                 }.frame(maxWidth: .infinity).padding(.vertical, 26).card()
             } else {
@@ -138,22 +174,22 @@ struct DashboardView: View {
                     }
                 }.background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.primary.opacity(0.07)))
-                Text("A primeira regra que combinar vence. Use as setas para ajustar a prioridade.")
+                Text("The first matching rule wins. Use the arrows to adjust priority.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Label("SIMULE UM ENDEREÇO", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                Label("SIMULATE AN ADDRESS", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
                     .font(.system(size: 10, weight: .semibold)).tracking(0.8).foregroundStyle(.secondary)
                 HStack {
-                    TextField("https://github.com", text: $model.testURL)
+                    TextField(text: $model.testURL) { Text(verbatim: "https://github.com") }
                         .textFieldStyle(.roundedBorder)
-                    Button("Abrir link", action: model.openTest).disabled((try? WebLink.parse(model.testURL)) == nil)
+                    Button("Open Link", action: model.openTest).disabled((try? WebLink.parse(model.testURL)) == nil)
                 }
                 if !model.testURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     routePreview
                 }
-                Text("A simulação usa as regras atuais. Clique em “Abrir link” para abrir o endereço no Chrome.")
+                Text("The simulation uses the current rules. Click “Open Link” to open the address in Chrome.")
                     .font(.caption).foregroundStyle(.secondary)
             }.card()
         }
@@ -177,7 +213,7 @@ struct DashboardView: View {
 
     private func ruleRow(_ rule: RoutingRule, index: Int) -> some View {
         HStack(spacing: 12) {
-            Toggle("Ativar \(rule.name)", isOn: Binding(get: { rule.enabled }, set: { model.toggleRule(rule.id, enabled: $0) }))
+            Toggle("Enable \(rule.name)", isOn: Binding(get: { rule.enabled }, set: { model.toggleRule(rule.id, enabled: $0) }))
                 .labelsHidden().toggleStyle(.switch).controlSize(.mini).disabled(model.saveBlocked)
             VStack(alignment: .leading, spacing: 4) {
                 Text(rule.name).font(.system(size: 12, weight: .semibold))
@@ -189,13 +225,13 @@ struct DashboardView: View {
                 .font(.system(size: 11)).foregroundStyle(pilotBlue).lineLimit(1).frame(maxWidth: 150)
             VStack(spacing: 3) {
                 Button { model.moveRule(rule.id, offset: -1) } label: { Image(systemName: "chevron.up") }
-                    .disabled(index == 0 || model.saveBlocked).help("Aumentar prioridade")
+                    .disabled(index == 0 || model.saveBlocked).help("Raise priority")
                 Button { model.moveRule(rule.id, offset: 1) } label: { Image(systemName: "chevron.down") }
-                    .disabled(index == model.configuration.rules.count - 1 || model.saveBlocked).help("Diminuir prioridade")
+                    .disabled(index == model.configuration.rules.count - 1 || model.saveBlocked).help("Lower priority")
             }.font(.system(size: 8)).buttonStyle(.plain)
             Menu {
-                Button("Editar regra") { editingRule = rule }
-                Button("Excluir regra", role: .destructive) { model.deleteRule(rule.id) }
+                Button("Edit Rule") { editingRule = rule }
+                Button("Delete Rule", role: .destructive) { model.deleteRule(rule.id) }
             } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).frame(width: 20).disabled(model.saveBlocked)
         }.padding(15)
     }
@@ -203,14 +239,14 @@ struct DashboardView: View {
     private var profiles: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                Text("\(model.profiles.count) perfis disponíveis").font(.headline)
+                Text("Profiles available: \(model.profiles.count)").font(.headline)
                 Spacer()
-                Button { model.refreshProfiles() } label: { Label("Atualizar", systemImage: "arrow.clockwise") }
+                Button { model.refreshProfiles() } label: { Label("Refresh", systemImage: "arrow.clockwise") }
             }
             if let message = model.profileMessage {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(message).font(.callout).foregroundStyle(.secondary)
-                    Button("Selecionar pasta do Chrome…", action: model.selectChromeDirectory)
+                    Button("Select Chrome Folder…", action: model.selectChromeDirectory)
                         .buttonStyle(.borderedProminent)
                 }.card()
             }
@@ -222,31 +258,31 @@ struct DashboardView: View {
                         Text(profile.id).font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Copiar identificador") {
+                    Button("Copy Identifier") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(profile.id, forType: .string)
                     }.controlSize(.small)
                 }.card()
             }
-            Text("Os identificadores servem para abertura pelo terminal. O LinkPilot lê somente os nomes e identificadores; não lê senhas, cookies ou histórico.")
+            Text("Identifiers are used to open links from the terminal. LinkPilot reads only profile names and identifiers; it never reads passwords, cookies, or history.")
                 .font(.caption).foregroundStyle(.secondary).lineSpacing(4)
         }
     }
 
     private var guide: some View {
         VStack(alignment: .leading, spacing: 18) {
-            guideCard("01", title: "Simule antes de abrir", text: "Crie uma regra na aba Rotas e digite um endereço no simulador para conferir o destino e a regra aplicada. Clique em “Abrir link” para abrir de verdade. Quando o seletor aparecer, atalhos de 1 a 9 selecionam os perfis.")
-            guideCard("02", title: "Encaminhe os links externos", text: "Clique em “Definir como padrão” e confirme no macOS. Links de aplicativos e comandos que usam o navegador padrão passarão pelo LinkPilot.")
-            guideCard("03", title: "Escolha um perfil pelo terminal", text: "Use o script scripts/linkpilot do projeto. Exemplo:\nlinkpilot --profile 'Profile 1' 'https://github.com'\nO identificador correto está na aba Perfis.")
-            guideCard("04", title: "Saiba onde a separação termina", text: "Links clicados dentro do Chrome continuam nele; esta versão não intercepta cliques internos. Perfis separam sessões, mas não isolam um malware instalado no computador.")
-            guideCard("05", title: "Se quiser desativar", text: "Escolha Chrome ou Safari como navegador padrão nos Ajustes do Sistema → Mesa e Dock. O app não altera seus perfis nem inicia com o sistema.")
-            Button("Mostrar pasta de configuração", action: model.revealConfiguration)
+            guideCard("01", title: "Simulate before opening", text: "Create a rule in the Routes tab and type an address in the simulator to check the destination and the matching rule. Click “Open Link” to open it for real. When the picker appears, keys 1 to 9 select the profiles.")
+            guideCard("02", title: "Route external links", text: "Click “Set as Default” and confirm in macOS. Links from apps and commands that use the default browser will go through LinkPilot.")
+            guideCard("03", title: "Pick a profile from the terminal", text: "Use the project’s scripts/linkpilot script. Example:\nlinkpilot --profile 'Profile 1' 'https://github.com'\nThe right identifier is in the Profiles tab.")
+            guideCard("04", title: "Know where separation ends", text: "Links clicked inside Chrome stay there; this version does not intercept in-page clicks. Profiles separate sessions, but they do not isolate malware installed on the computer.")
+            guideCard("05", title: "To turn it off", text: "Choose Chrome or Safari as the default browser in System Settings → Desktop & Dock. The app does not change your profiles or start at login.")
+            Button("Show Configuration Folder", action: model.revealConfiguration)
         }
     }
 
-    private func guideCard(_ number: String, title: String, text: String) -> some View {
+    private func guideCard(_ number: String, title: LocalizedStringKey, text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 16) {
-            Text(number).font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(pilotBlue).padding(.top, 2)
+            Text(verbatim: number).font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(pilotBlue).padding(.top, 2)
             VStack(alignment: .leading, spacing: 7) {
                 Text(title).font(.system(size: 14, weight: .semibold))
                 Text(text).font(.system(size: 12)).foregroundStyle(.secondary).lineSpacing(4).textSelection(.enabled)
@@ -261,7 +297,7 @@ struct ProfileAvatar: View {
     let index: Int
     private let colors: [Color] = [pilotBlue, .teal, .orange, .purple, .pink]
     var body: some View {
-        Text(String(name.prefix(1)).uppercased())
+        Text(verbatim: String(name.prefix(1)).uppercased())
             .font(.system(size: 17, weight: .semibold, design: .rounded))
             .frame(width: 40, height: 40).foregroundStyle(colors[index % colors.count])
             .background(colors[index % colors.count].opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
@@ -278,30 +314,30 @@ struct RuleEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(rule.host.isEmpty ? "Nova rota" : "Configurar rota").font(.system(size: 24, weight: .bold, design: .rounded))
-                Text("Defina o endereço e o perfil que vai recebê-lo.").foregroundStyle(.secondary).font(.callout)
+                Text(rule.host.isEmpty ? "New Route" : "Configure Route").font(.system(size: 24, weight: .bold, design: .rounded))
+                Text("Set the address and the profile that will receive it.").foregroundStyle(.secondary).font(.callout)
             }
             Form {
-                TextField("Nome", text: $rule.name, prompt: Text("GitHub de trabalho"))
-                TextField("Domínio", text: $rule.host, prompt: Text("github.com"))
-                Toggle("Incluir subdomínios", isOn: $rule.includeSubdomains)
-                TextField("Caminho opcional", text: $rule.pathPrefix, prompt: Text("/minha-organizacao"))
-                Picker("Abrir com", selection: Binding(get: { rule.profileID ?? "" }, set: { rule.profileID = $0.isEmpty ? nil : $0 })) {
-                    Text("Perguntar ao abrir").tag("")
+                TextField("Name", text: $rule.name, prompt: Text("Work GitHub"))
+                TextField("Domain", text: $rule.host, prompt: Text(verbatim: "github.com"))
+                Toggle("Include subdomains", isOn: $rule.includeSubdomains)
+                TextField("Optional path", text: $rule.pathPrefix, prompt: Text("/my-organization"))
+                Picker("Open with", selection: Binding(get: { rule.profileID ?? "" }, set: { rule.profileID = $0.isEmpty ? nil : $0 })) {
+                    Text("Ask when opening").tag("")
                     ForEach(profiles) { Text($0.name).tag($0.id) }
                     if let id = rule.profileID, !profiles.contains(where: { $0.id == id }) {
-                        Text("Indisponível: \(id)").tag(id)
+                        Text("Unavailable: \(id)").tag(id)
                     }
                 }
-                Toggle("Regra ativada", isOn: $rule.enabled)
+                Toggle("Rule enabled", isOn: $rule.enabled)
             }.formStyle(.grouped).frame(height: 300)
             if let error = validationError { Label(error, systemImage: "exclamationmark.circle").font(.caption).foregroundStyle(.red) }
-            Text("O domínio é comparado por inteiro. github.com não combina com github.com.outro-site.com. Caminhos respeitam os segmentos: /work não combina com /work-extra.")
+            Text("The domain is compared as a whole. github.com does not match github.com.other-site.com. Paths respect segments: /work does not match /work-extra.")
                 .font(.caption).foregroundStyle(.secondary).lineSpacing(3)
             HStack {
-                Button("Cancelar") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Salvar regra") {
+                Button("Save Rule") {
                     do {
                         rule.host = try WebLink.validateHost(rule.host)
                         rule.pathPrefix = try WebLink.validatePath(rule.pathPrefix)
@@ -323,18 +359,18 @@ struct ProfilePickerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack {
-                Label("LINKPILOT", systemImage: "arrow.triangle.branch")
+                Label { Text(verbatim: "LINKPILOT") } icon: { Image(systemName: "arrow.triangle.branch") }
                     .font(.system(size: 10, weight: .bold)).tracking(1).foregroundStyle(pilotBlue)
                 Spacer()
-                if model.pending.count > 1 { Text("\(model.pending.count) links na fila").font(.caption).foregroundStyle(.secondary) }
+                if model.pending.count > 1 { Text("Links in queue: \(model.pending.count)").font(.caption).foregroundStyle(.secondary) }
             }
             if let item = model.pending.first {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Onde vamos abrir?").font(.system(size: 26, weight: .bold, design: .rounded))
-                    Text(item.url.host ?? "Link").font(.system(size: 15, weight: .semibold)).textSelection(.enabled)
-                    Text(item.url.path.isEmpty ? "/" : item.url.path)
+                    Text("Where should this open?").font(.system(size: 26, weight: .bold, design: .rounded))
+                    Text(verbatim: item.url.host ?? "Link").font(.system(size: 15, weight: .semibold)).textSelection(.enabled)
+                    Text(verbatim: item.url.path.isEmpty ? "/" : item.url.path)
                         .font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary).lineLimit(2)
-                    if item.url.scheme == "http" { Label("Conexão HTTP sem criptografia", systemImage: "lock.open").font(.caption).foregroundStyle(.orange) }
+                    if item.url.scheme == "http" { Label("Unencrypted HTTP connection", systemImage: "lock.open").font(.caption).foregroundStyle(.orange) }
                 }
                 ScrollView {
                     VStack(spacing: 8) {
@@ -342,20 +378,20 @@ struct ProfilePickerView: View {
                             profileButton(profile, index: index)
                         }
                         if model.profiles.isEmpty {
-                            Text(model.profileMessage ?? "Nenhum perfil disponível.").font(.callout).foregroundStyle(.secondary)
-                            Button("Selecionar pasta do Chrome…", action: model.selectChromeDirectory)
+                            Text(model.profileMessage ?? String(localized: "No profiles available.")).font(.callout).foregroundStyle(.secondary)
+                            Button("Select Chrome Folder…", action: model.selectChromeDirectory)
                         }
                     }
                 }.frame(maxHeight: 240)
-                Toggle("Sempre usar este perfil para este domínio", isOn: $remember)
+                Toggle("Always use this profile for this domain", isOn: $remember)
                     .font(.caption).disabled(model.saveBlocked || (try? WebLink.validateHost(item.url.host ?? "")) == nil)
                 HStack {
-                    Text("\(model.isOpening ? "Abrindo…" : "Consultas e códigos do link não são exibidos nem salvos.")")
+                    Text(model.isOpening ? "Opening…" : "Link queries and codes are never shown or saved.")
                         .font(.system(size: 10)).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Cancelar") { cancel() }.keyboardShortcut(.cancelAction).disabled(model.isOpening)
+                    Button("Cancel") { cancel() }.keyboardShortcut(.cancelAction).disabled(model.isOpening)
                 }
-            } else { Text("Nenhum link aguardando.") }
+            } else { Text("No links waiting.") }
         }
         .padding(28).frame(width: 530).tint(pilotBlue)
         .onChange(of: model.pending.first?.id) { _, value in
@@ -374,7 +410,7 @@ struct ProfilePickerView: View {
                     Text(profile.id).font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if index < 9 { Text("\(index + 1)").font(.caption.monospaced()).foregroundStyle(.secondary) }
+                if index < 9 { Text(verbatim: "\(index + 1)").font(.caption.monospaced()).foregroundStyle(.secondary) }
                 Image(systemName: "arrow.up.right").font(.system(size: 12)).foregroundStyle(pilotBlue)
             }.padding(12)
                 .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 11))

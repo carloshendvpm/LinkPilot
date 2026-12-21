@@ -17,12 +17,12 @@ public enum LinkError: LocalizedError {
     case invalidURL, unsafeCredentials, invalidHost, invalidPath, invalidProfile, invalidRequest
     public var errorDescription: String? {
         switch self {
-        case .invalidURL: return "Use um endereço completo começando com http:// ou https://."
-        case .unsafeCredentials: return "Links com usuário ou senha no endereço não são aceitos."
-        case .invalidHost: return "Informe somente o domínio, como github.com ou localhost, sem protocolo, porta ou caminho."
-        case .invalidPath: return "O caminho precisa começar com / e não pode conter ? ou #."
-        case .invalidProfile: return "O perfil não está disponível. Atualize a lista de perfis do Chrome."
-        case .invalidRequest: return "Solicitação inválida. Use linkpilot://open?url=ENDERECO&profile=IDENTIFICADOR."
+        case .invalidURL: return String(localized: "Use a full address starting with http:// or https://.")
+        case .unsafeCredentials: return String(localized: "Links with a username or password in the address are not accepted.")
+        case .invalidHost: return String(localized: "Enter only the domain, such as github.com or localhost, without protocol, port, or path.")
+        case .invalidPath: return String(localized: "The path must start with / and cannot contain ? or #.")
+        case .invalidProfile: return String(localized: "The profile is not available. Refresh the Chrome profile list.")
+        case .invalidRequest: return String(localized: "Invalid request. Use linkpilot://open?url=ADDRESS&profile=IDENTIFIER.")
         }
     }
 }

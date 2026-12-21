@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag matches bundle version
+        run: |
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Info.plist version $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Test
+        run: ./scripts/test.sh
+      - name: Build universal app
+        run: ./scripts/build.sh
+      - name: Package
+        run: |
+          ditto -c -k --keepParent dist/LinkPilot.app "dist/LinkPilot-$VERSION.zip"
+          (cd dist && shasum -a 256 "LinkPilot-$VERSION.zip" > "LinkPilot-$VERSION.zip.sha256")
+          awk -v version="$VERSION" '$0 ~ "^## " version " " {found=1; next} found && /^## / {exit} found' CHANGELOG.md > dist/notes.md
+          printf '\nSHA-256: `%s`\n\nThis build is ad hoc signed and not notarized. See the README for how to open it the first time.\n' \
+            "$(cut -d' ' -f1 "dist/LinkPilot-$VERSION.zip.sha256")" >> dist/notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "LinkPilot $VERSION" --notes-file dist/notes.md \
+            "dist/LinkPilot-$VERSION.zip" "dist/LinkPilot-$VERSION.zip.sha256"

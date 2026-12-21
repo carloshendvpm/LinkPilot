@@ -13,6 +13,9 @@ checks = {
     "HTML viewer declared": "public.html" in viewed_types,
     "XHTML viewer declared": "public.xhtml" in viewed_types,
     "Executable included": (app / "Contents/MacOS" / info["CFBundleExecutable"]).is_file(),
+    "Icon included": (app / "Contents/Resources" / f"{info['CFBundleIconFile']}.icns").is_file(),
+    "Translations included": all(language == info["CFBundleDevelopmentRegion"] or (app / f"Contents/Resources/{language}.lproj/Localizable.strings").is_file()
+                                 for language in info.get("CFBundleLocalizations", [])),
 }
 for name, passed in checks.items():
     print(f"{'PASS' if passed else 'FAIL'} {name}")

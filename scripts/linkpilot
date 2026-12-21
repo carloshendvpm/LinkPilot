@@ -8,14 +8,14 @@ import urllib.parse
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Abra um link com o perfil certo do Chrome.")
-    parser.add_argument("--profile", help="Identificador da aba Perfis: Default, Profile 1, etc.")
-    parser.add_argument("--ask", action="store_true", help="Escolher o perfil, ignorando regras.")
-    parser.add_argument("--app", type=pathlib.Path, help="Caminho alternativo para LinkPilot.app.")
-    parser.add_argument("url", help="URL HTTP ou HTTPS completa.")
+    parser = argparse.ArgumentParser(description="Open a link in the right Chrome profile.")
+    parser.add_argument("--profile", help="Identifier from the Profiles tab: Default, Profile 1, etc.")
+    parser.add_argument("--ask", action="store_true", help="Pick the profile, ignoring rules.")
+    parser.add_argument("--app", type=pathlib.Path, help="Alternative path to LinkPilot.app.")
+    parser.add_argument("url", help="Full HTTP or HTTPS URL.")
     args = parser.parse_args()
     if args.profile and args.ask:
-        parser.error("use --profile ou --ask, não os dois")
+        parser.error("use --profile or --ask, not both")
     try:
         parsed = urllib.parse.urlsplit(args.url)
         if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname or parsed.username is not None or parsed.password is not None:
@@ -25,14 +25,15 @@ def main():
         if parsed.port is not None and not 1 <= parsed.port <= 65535:
             raise ValueError()
     except ValueError:
-        parser.error("informe uma URL HTTP ou HTTPS válida, sem usuário e senha")
+        parser.error("enter a valid HTTP or HTTPS URL without username or password")
     candidates = [args.app] if args.app else [
         pathlib.Path.home() / "Applications/LinkPilot.app",
+        pathlib.Path("/Applications/LinkPilot.app"),
         pathlib.Path(__file__).resolve().parent.parent / "dist/LinkPilot.app",
     ]
     app = next((path for path in candidates if path and (path / "Contents/MacOS/LinkPilot").is_file()), None)
     if not app:
-        parser.error("LinkPilot.app não encontrado. Execute scripts/build.sh primeiro.")
+        parser.error("LinkPilot.app not found. Install it or run scripts/build.sh first.")
     query = {"url": args.url}
     if args.profile:
         query["profile"] = args.profile

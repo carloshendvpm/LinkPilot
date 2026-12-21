@@ -23,15 +23,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         status.button?.image = NSImage(systemSymbolName: "arrow.triangle.branch", accessibilityDescription: "LinkPilot")
         let menu = NSMenu()
         for (title, action, key) in [
-            ("Abrir LinkPilot", #selector(showMain), ""),
-            ("Abrir link copiado…", #selector(openCopied), ""),
-            ("Atualizar perfis", #selector(reloadProfiles), "")
+            (String(localized: "Open LinkPilot"), #selector(showMain), ""),
+            (String(localized: "Open Copied Link…"), #selector(openCopied), ""),
+            (String(localized: "Refresh Profiles"), #selector(reloadProfiles), "")
         ] {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
             item.target = self; menu.addItem(item)
         }
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Encerrar LinkPilot", action: #selector(terminate), keyEquivalent: "q")
+        let quit = NSMenuItem(title: String(localized: "Quit LinkPilot"), action: #selector(terminate), keyEquivalent: "q")
         quit.target = self; menu.addItem(quit)
         status.menu = menu; statusItem = status
         // URL events may arrive before applicationDidFinishLaunching.
@@ -83,7 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if picker == nil {
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 530, height: 480),
                                   styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            window.title = "Abrir com qual perfil?"
+            window.title = String(localized: "Which profile should open this?")
             window.titlebarAppearsTransparent = true
             window.isReleasedWhenClosed = false
             window.level = .floating
