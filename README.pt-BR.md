@@ -1,6 +1,6 @@
 # LinkPilot
 
-[Read in English](README.md)
+[Site](https://carloshendvpm.github.io/LinkPilot/pt) | [Read in English](README.md)
 
 Seletor local de perfis do Chrome para macOS. Recebe links externos, aplica regras por domínio e caminho e abre o perfil escolhido. Sem regra, mostra um seletor. O app é nativo, feito com SwiftUI e AppKit, sem dependências de terceiros, e a interface segue o idioma do sistema (inglês ou português do Brasil).
 

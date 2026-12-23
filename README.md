@@ -9,7 +9,7 @@
 
 Native SwiftUI + AppKit, no third-party dependencies, no network access, no telemetry. Available in English and Brazilian Portuguese.
 
-[Leia em português](README.pt-BR.md)
+[Website](https://carloshendvpm.github.io/LinkPilot/) | [Leia em português](README.pt-BR.md)
 
 ## Features
 
